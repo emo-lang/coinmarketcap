@@ -1,0 +1,86 @@
+// coinmarketcap's source tree: every .emo file under the package root is a
+// module at its path, so this file is the module `src.lib`.
+
+import "http"
+import "json"
+
+class Client {
+  def init(api_key String) {
+    self.api_key = api_key
+  }
+
+  def prices(coins Array[Symbol], convert Convert) Array[Price] {
+    const params = {"id": self.symbol_param(coins), "convert": convert_to_s(convert)}
+    const (R.ok, resp) = self.client().get(self.url(), params)
+    // println(resp.body)
+    return self.select_prices(resp.body)
+  }
+
+  def select_prices(str String) Array[Price] {
+    const (R.ok, data) = json.decode(str)
+    const result = data.get("data")
+
+    var arr ArrayBuilder[Price] = ArrayBuilder.new()
+
+    if result.is(json.JsonArray) {
+      :foreach item in result.items() {
+        if item.is(json.JsonObject) {
+          const slug = item.get("slug").as_string()
+          const quote = item.get("quote")
+          var price = 0.0
+          if quote.is(json.JsonArray) {
+             price = quote.items()[0].get("price").as_float64()
+          }
+
+          arr.push(Price.new(slug, price))
+        }
+      }
+    }
+
+    return arr.to_array()
+  }
+
+  def symbol_param(coins Array[Symbol]) String {
+    return coins.map(symbol_to_s).join(",")
+  }
+
+  def url() String {
+    return "https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest"
+  }
+
+  def client() http.Client {
+    const c = http.with_proxy("127.0.0.1:7892").with_timeout(10.0)
+    return c.with_header("X-CMC_PRO_API_KEY", self.api_key).with_header("Accept", "application/json")
+  }
+}
+
+class Price {
+  def init(slug String, price Float64) {
+    self.slug = slug
+    self.price = price
+  }
+}
+
+enum Symbol {
+  btc,
+  eth,
+  sol
+}
+
+enum Convert {
+  usdt
+}
+
+def symbol_to_s(sym Symbol) String {
+  case sym {
+    .btc then { return "1"}
+    .eth then { return "1027" }
+    .sol then { return "5426" }
+  }
+}
+
+def convert_to_s(convert Convert) String {
+  case convert {
+    usdt then { return "USDT" }
+  }
+}

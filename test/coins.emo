@@ -1,0 +1,8 @@
+// Tests for src/lib.emo's greet — run them with `emo test`.
+
+def test_symbol_param() {
+  const coins = [src.lib.Symbol.btc, src.lib.Symbol.eth]
+  const c = src.lib.Client.new("foo")
+  expect_equal("1,1027", c.symbol_param(coins))
+  expect_equal(["1", "1027"], coins.map(src.lib.symbol_to_s))
+}

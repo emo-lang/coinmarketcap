@@ -1,0 +1,11 @@
+// coinmarketcap, scaffolded by `emo new` — run it with `emo run main.emo`.
+
+const client = src.lib.Client.new("your-cmc-api-key")
+const sym = src.lib.Symbol
+const conv = src.lib.Convert
+
+const prices = client.prices([sym.btc, sym.eth, sym.sol], conv.usdt)
+
+:foreach p in prices {
+  printf("%s: %f\n", (p.slug, p.price))
+}
