@@ -81,6 +81,6 @@ def symbol_to_s(sym Symbol) String {
 
 def convert_to_s(convert Convert) String {
   case convert {
-    usdt then { return "USDT" }
+    .usdt then { return "USDT" }
   }
 }
