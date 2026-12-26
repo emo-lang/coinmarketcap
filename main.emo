@@ -1,6 +1,12 @@
 // coinmarketcap, scaffolded by `emo new` — run it with `emo run main.emo`.
 
-const client = src.lib.Client.new("your-cmc-api-key")
+import "dotenv"
+import "os"
+
+const (R.ok, _) = dotenv.load(".env")
+const (R.ok, api_key) = os.getenv("API_KEY")
+
+const client = src.lib.Client.new(api_key)
 const sym = src.lib.Symbol
 const conv = src.lib.Convert
 

@@ -19,6 +19,8 @@ package {
   // compiler ships it) and a registry package's owner/name alike. The
   // package binds in code under its short name.
   deps {
+    "os" = "0.1.0"
+    "dotenv" = "0.1.0"
     "json" = "0.1.0"
     "http" = "0.1.0"
     // "json" = "0.1.0"       then:  import "json"       binds `json`
