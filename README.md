@@ -22,12 +22,27 @@ SOL quoted in USDT and returns them as `Price` values.
 
 ## Quick start
 
-1. Replace `"your-cmc-api-key"` in `main.emo` with your API key.
+1. Create a `.env` file from the template and set your API key:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```dotenv
+   API_KEY="your-cmc-api-key"
+   ```
+
+   `.env` is listed in `.gitignore`, so your key stays out of version
+   control.
+
 2. Run the program:
 
    ```bash
    emo run main.emo
    ```
+
+   `main.emo` loads `.env` with the `dotenv` package and reads `API_KEY`
+   through `os.getenv`.
 
 The program prints one line per coin:
 
@@ -41,8 +56,9 @@ Actual values come from the live API.
 
 ## Configuration
 
-- **API key**: passed to `src.lib.Client.new`; sent as the
-  `X-CMC_PRO_API_KEY` header. Do not commit a real key.
+- **API key**: read from the `API_KEY` variable in `.env` and passed to
+  `src.lib.Client.new`; sent as the `X-CMC_PRO_API_KEY` header. Do not
+  commit a real key.
 - **Proxy and timeout**: `Client.client()` currently uses
   `http.with_proxy("127.0.0.1:7892")` and `with_timeout(10.0)`, and sends
   `Accept: application/json`. Adjust these in `src/lib.emo` if your setup
@@ -79,6 +95,7 @@ Actual values come from the live API.
 ├── main.emo          # example entry point
 ├── package.emo       # package manifest
 ├── package.lock      # locked dependency versions
+├── .env.example      # API key template
 ├── src/
 │   └── lib.emo       # Client, Price, Symbol, Convert
 └── test/
@@ -97,7 +114,7 @@ The test checks `Client.symbol_param` and `symbol_to_s` for `btc` and `eth`.
 
 ## Notes
 
-- The package manifest declares the `ocaml` and `c` targets.
+- The package manifest declares the `c` target.
 - `select_prices` expects the response's `data` field to be a JSON array, and
   each item's `quote` field to be a JSON array whose first entry holds
   `price`; items that do not match keep a price of `0.0`.
