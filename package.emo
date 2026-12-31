@@ -8,7 +8,7 @@ package {
   // The backends this package runs and builds on. Known targets:
   // "ocaml", "c", "wasm", "typescript", "browser", "harmony", "beam",
   // "riscv64".
-  targets = ["ocaml", "c"]
+  targets = ["c"]
   // Optional: system libraries the c target links, as bare names.
   // link = ["sqlite3"]
 
