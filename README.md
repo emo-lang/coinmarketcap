@@ -17,6 +17,9 @@ SOL quoted in USDT and returns them as `Price` values.
 ## Requirements
 
 - Emo toolchain (`emo`)
+- A C compiler (such as Apple clang) for the `c` target
+- OpenSSL development files for the runtime's TLS support (Linux:
+  `libssl-dev` or equivalent; macOS: `openssl@3`, e.g. from Homebrew)
 - Network access to `pro-api.coinmarketcap.com`
 - A CoinMarketCap Pro API key
 
@@ -53,6 +56,26 @@ solana: <price>
 ```
 
 Actual values come from the live API.
+
+## Build
+
+Compile for the `c` target with:
+
+```bash
+emo build -t c main.emo
+```
+
+On macOS, the linker does not search Homebrew's OpenSSL by default, so point
+it at `openssl@3` explicitly:
+
+```bash
+emo build -t c \
+  --cclib=-L/opt/homebrew/opt/openssl@3/lib \
+  --cclib=-lssl --cclib=-lcrypto \
+  main.emo
+```
+
+Use `emo check package.emo` to type-check the package without building.
 
 ## Configuration
 
@@ -115,6 +138,9 @@ The test checks `Client.symbol_param` and `symbol_to_s` for `btc` and `eth`.
 ## Notes
 
 - The package manifest declares the `c` target.
+- Dependencies are pinned in `package.emo` and `package.lock`: direct
+  dependencies are `os`, `dotenv`, `json`, and `http`; the lockfile also
+  resolves the transitive `float`, `net`, and `time` packages.
 - `select_prices` expects the response's `data` field to be a JSON array, and
   each item's `quote` field to be a JSON array whose first entry holds
   `price`; items that do not match keep a price of `0.0`.
