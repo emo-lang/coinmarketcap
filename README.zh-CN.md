@@ -12,17 +12,32 @@
 ## 环境要求
 
 - Emo 工具链（`emo`）
+- `c` 目标所需的 C 编译器（如 Apple clang）
+- 运行时 TLS 所需的 OpenSSL 开发文件（Linux：`libssl-dev` 或等价包；macOS：`openssl@3`，例如通过 Homebrew 安装）
 - 可访问 `pro-api.coinmarketcap.com` 的网络
 - CoinMarketCap Pro API key
 
 ## 快速开始
 
-1. 把 `main.emo` 里的 `"your-cmc-api-key"` 替换为你的 API key。
+1. 从模板创建 `.env` 文件并填入你的 API key：
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```dotenv
+   API_KEY="your-cmc-api-key"
+   ```
+
+   `.env` 已写入 `.gitignore`，key 不会进入版本控制。
+
 2. 运行程序：
 
    ```bash
    emo run main.emo
    ```
+
+   `main.emo` 通过 `dotenv` 包加载 `.env`，再经由 `os.getenv` 读取 `API_KEY`。
 
 程序会为每个币种打印一行：
 
@@ -34,9 +49,28 @@ solana: <price>
 
 实际数值来自线上 API。
 
+## 构建
+
+使用以下命令为 `c` 目标编译：
+
+```bash
+emo build -t c main.emo
+```
+
+在 macOS 上，链接器默认不会搜索 Homebrew 的 OpenSSL，需要显式指定 `openssl@3`：
+
+```bash
+emo build -t c \
+  --cclib=-L/opt/homebrew/opt/openssl@3/lib \
+  --cclib=-lssl --cclib=-lcrypto \
+  main.emo
+```
+
+使用 `emo check package.emo` 可以在不构建的情况下做类型检查。
+
 ## 配置
 
-- **API key**：传给 `src.lib.Client.new`，并以 `X-CMC_PRO_API_KEY` 请求头发送。不要提交真实的 key。
+- **API key**：从 `.env` 中的 `API_KEY` 变量读取，传给 `src.lib.Client.new`，并以 `X-CMC_PRO_API_KEY` 请求头发送。不要提交真实的 key。
 - **代理与超时**：`Client.client()` 当前使用 `http.with_proxy("127.0.0.1:7892")` 和 `with_timeout(10.0)`，并发送 `Accept: application/json`。如果你的环境不同，请在 `src/lib.emo` 中调整。
 
 ## API
@@ -69,6 +103,7 @@ solana: <price>
 ├── main.emo          # 示例入口
 ├── package.emo       # 包清单
 ├── package.lock      # 锁定的依赖版本
+├── .env.example      # API key 模板
 ├── src/
 │   └── lib.emo       # Client、Price、Symbol、Convert
 └── test/
@@ -87,5 +122,6 @@ emo test
 
 ## 说明
 
-- 包清单声明了 `ocaml` 和 `c` 两个目标。
+- 包清单声明了 `c` 目标。
+- 依赖固定在 `package.emo` 与 `package.lock` 中：直接依赖为 `os`、`dotenv`、`json` 和 `http`；锁文件还解析出传递依赖 `float`、`net` 和 `time`。
 - `select_prices` 期望响应的 `data` 字段是 JSON 数组，且每一项的 `quote` 字段也是 JSON 数组、首项包含 `price`；不匹配的项价格保持为 `0.0`。
